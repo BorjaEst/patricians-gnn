@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel>
+	<root>
+		<mxCell id="0" />
+		<mxCell id="1" parent="0" />
+		<!-- Vertices -->
+		<mxCell id="Alborg" value="Alborg" vertex="1" parent="1">
+			<mxGeometry x="0" y="0" width="80" height="30" as="geometry" />
+		</mxCell>
+		<mxCell id="Hamburg" value="Hamburg" vertex="1" parent="1">
+			<mxGeometry x="120" y="0" width="80" height="30" as="geometry" />
+		</mxCell>
+		<mxCell id="Grain" value="Grain" vertex="1" parent="1">
+			<mxGeometry x="60" y="80" width="80" height="30" as="geometry" />
+		</mxCell>
+		<mxCell id="Beer" value="Beer" vertex="1" parent="1">
+			<mxGeometry x="60" y="160" width="80" height="30" as="geometry" />
+		</mxCell>
+		<!-- Edges -->
+		<mxCell id="e1" edge="1" source="Alborg" target="Grain" parent="1">
+			<mxGeometry relative="1" as="geometry" />
+		</mxCell>
+		<mxCell id="e2" edge="1" source="Grain" target="Beer" parent="1">
+			<mxGeometry relative="1" as="geometry" />
+		</mxCell>
+		<mxCell id="e3" edge="1" source="Hamburg" target="Beer" parent="1">
+			<mxGeometry relative="1" as="geometry" />
+		</mxCell>
+	</root>
+	<!-- Minimal diagrams.net-style XML sufficient for parsing nodes and edges -->
+</mxGraphModel>
