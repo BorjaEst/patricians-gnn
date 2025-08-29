@@ -2,8 +2,10 @@ torch
 torchvision
 torchaudio
 torch-geometric
+scikit-learn
 networkx
 matplotlib
+plotly
 numpy
 pytest
 pyyaml
