@@ -1,10 +1,14 @@
-# Requirements Specification - Patricians IV GNN Trade Network Analysis
+# Requirements Specification - Patricians IV Supply Chain Optimization
 
 ## Project Overview
 
-**Purpose**: Implement a heterogeneous Graph Neural Network (GNN) to analyze and predict trade relationships in the Patricians IV medieval trade network, modeling supply chains, production capabilities, and trade relationships between Hanseatic League cities.
+**Purpose**: Optimize supply chain allocation for Patricians IV medieval trade network using Graph Neural Networks to minimize transportation costs while ensuring equal distribution of resources across cities.
 
-**Scope**: 17 major Hanseatic cities, 19 different trade goods, complex supply chains and production dependencies of medieval commerce.
+**Primary Goal**: Input production targets → output optimal production allocation per city
+**Users**: Personal learning project
+**Success Criteria**: Minimize transport costs with equal resource distribution
+
+**Scope**: 17 major Hanseatic cities, 19 different trade goods, focused on supply chain optimization and transportation routing.
 
 ## Functional Requirements (EARS Notation)
 
@@ -28,15 +32,15 @@
 
 **WHEN** initializing the model **THE SYSTEM SHALL** support configurable parameters including hidden dimensions (default 64), number of layers (default 3), and dropout rate (default 0.1).
 
-**THE SYSTEM SHALL** provide multiple model architectures including TradeNetworkGNN, SimpleTradeGNN, and SimpleHeteroGNN for different complexity requirements.
+**THE SYSTEM SHALL** provide maximum 2 model architectures for comparison purposes (TradeNetworkGNN and SimpleHeteroGNN).
 
 ### FR-003: Link Prediction Capabilities
 
-**THE SYSTEM SHALL** predict production relationships with minimum 85% accuracy on city-to-good production capabilities.
+**THE SYSTEM SHALL** predict production relationships for supply chain optimization requirements.
 
-**THE SYSTEM SHALL** predict supply relationships with minimum 80% accuracy on multi-hop supply chain availability.
+**THE SYSTEM SHALL** predict supply relationships to support distribution planning.
 
-**WHEN** making link predictions **THE SYSTEM SHALL** return probability scores for both production and supply capabilities with confidence intervals.
+**WHEN** making link predictions **THE SYSTEM SHALL** return probability scores for production and supply capabilities to support optimization decisions.
 
 ### FR-004: Node Embedding Learning
 
@@ -62,31 +66,25 @@
 
 **THE SYSTEM SHALL** simulate market disruptions and predict their propagation through the trade network.
 
-### FR-007: Prediction and Forecasting
-
-**WHEN** querying trade predictions **THE SYSTEM SHALL** accept city-good pairs and return structured predictions including production probability, supply probability, and recommendation text.
-
-**THE SYSTEM SHALL** forecast demand patterns and supply imbalances based on network topology.
-
-**WHEN** performing route optimization **THE SYSTEM SHALL** identify the most efficient paths for resource distribution.
-
-### FR-008: Model Evaluation and Metrics
-
-**THE SYSTEM SHALL** provide comprehensive evaluation metrics including AUC, average precision, and accuracy scores.
-
-**WHEN** evaluating model performance **THE SYSTEM SHALL** generate confusion matrices and performance visualizations.
-
-**THE SYSTEM SHALL** support model comparison across different architectures and hyperparameters.
-
-### FR-009: Visualization and Analysis
+### FR-007: Visualization and Analysis
 
 **THE SYSTEM SHALL** generate embeddings visualizations showing learned city and good representations in 2D space.
 
 **WHEN** analyzing network structure **THE SYSTEM SHALL** create network diagrams with cities, goods, and their relationships.
 
-**THE SYSTEM SHALL** provide interactive analysis capabilities through Jupyter notebook interface.
+**THE SYSTEM SHALL** provide basic analysis capabilities for understanding learned representations.
 
-### FR-011: Data Pipeline Management
+### FR-008: Command Line Interface
+
+**THE SYSTEM SHALL** provide CLI commands for training, prediction, and visualization.
+
+**WHEN** using CLI for training **THE SYSTEM SHALL** accept parameters for data path, output directory, epochs, learning rate, hidden dimensions, and GPU usage.
+
+**WHEN** making predictions via CLI **THE SYSTEM SHALL** accept production targets and return optimal allocation per city.
+
+**WHEN** using visualization commands **THE SYSTEM SHALL** generate embedding plots and network diagrams.
+
+### FR-009: Data Pipeline Management
 
 **THE SYSTEM SHALL** provide a DrawIOParser class to extract trade network data from XML-based diagram files.
 
@@ -100,105 +98,37 @@
 
 **WHEN** data validation fails **THE SYSTEM SHALL** provide detailed error messages with file locations and recommendations for fixes.
 
-### FR-010: Command Line Interface
+**THE SYSTEM SHALL** provide distribution plans that satisfy complete coverage requirement for all cities and all resources.
 
-**THE SYSTEM SHALL** provide CLI commands for training, prediction, analysis, and data pipeline operations.
+### FR-016: Core Optimization Framework
 
-**WHEN** using CLI for training **THE SYSTEM SHALL** accept parameters for data path, output directory, epochs, learning rate, hidden dimensions, and GPU usage.
+**THE SYSTEM SHALL** support basic optimization with cost minimization and equal distribution as primary objectives.
 
-**WHEN** making predictions via CLI **THE SYSTEM SHALL** accept city and good names and return formatted prediction results.
+**WHEN** solving optimization problems **THE SYSTEM SHALL** provide configurable redundancy levels and basic constraint parameters.
 
-**WHEN** using data pipeline commands **THE SYSTEM SHALL** provide process-drawio, validate-data, and export-graph subcommands.
+**THE SYSTEM SHALL** generate optimization solutions with core performance metrics including total transportation cost and distribution equity score.
 
-**THE SYSTEM SHALL** support --data-dir parameter to specify location of DrawIO files for processing.
+**THE SYSTEM SHALL** support basic what-if analysis by allowing users to modify production targets and recalculate optimal allocations.
 
 ## Non-Functional Requirements
 
-### NFR-001: Performance Requirements
+### NFR-001: Performance
 
-**THE SYSTEM SHALL** achieve training completion within 3 minutes on CPU for the default network size.
+- Training completion: Under 3 minutes on modern hardware
+- Inference speed: Under 1 millisecond per query
+- Memory usage: Efficient for 17 cities and 19 goods
 
-**THE SYSTEM SHALL** support GPU acceleration when available for faster training.
+### NFR-002: Usability
 
-**THE SYSTEM SHALL** maintain memory usage under 2GB for the complete training process.
+- Simple CLI interface with three commands: train, predict, visualize
+- Clear error messages and validation feedback
+- Intuitive DrawIO file format support
 
-### NFR-002: Accuracy Requirements
+### NFR-003: Maintainability
 
-**THE SYSTEM SHALL** achieve minimum 85% accuracy on production prediction tasks.
-
-**THE SYSTEM SHALL** achieve minimum 80% accuracy on supply chain forecasting.
-
-**THE SYSTEM SHALL** provide confidence scores for all predictions with calibrated probabilities.
-
-### NFR-003: Scalability Requirements
-
-**THE SYSTEM SHALL** support networks with up to 50 cities and 100 goods without performance degradation.
-
-**THE SYSTEM SHALL** adapt to new cities or goods based on their network position without complete retraining.
-
-**WHEN** scaling the network **THE SYSTEM SHALL** maintain linear complexity in the number of nodes and edges.
-
-### NFR-004: Maintainability Requirements
-
-**THE SYSTEM SHALL** follow modular architecture with clear separation of data loading, model definition, training, and evaluation components.
-
-**THE SYSTEM SHALL** provide comprehensive unit tests with minimum 80% code coverage.
-
-**THE SYSTEM SHALL** include type hints and documentation for all public APIs.
-
-### NFR-005: Usability Requirements
-
-**THE SYSTEM SHALL** provide clear error messages and validation for user inputs.
-
-**THE SYSTEM SHALL** include comprehensive examples and tutorials for common use cases.
-
-**WHEN** displaying results **THE SYSTEM SHALL** use clear formatting and meaningful output descriptions.
-
-### NFR-006: Compatibility Requirements
-
-**THE SYSTEM SHALL** support Python 3.8+ with PyTorch 2.0+ and PyTorch Geometric 2.3+.
-
-**THE SYSTEM SHALL** work on Windows, macOS, and Linux operating systems.
-
-**THE SYSTEM SHALL** provide reproducible results with fixed random seeds.
-
-## Data Requirements
-
-### DR-001: Input Data Format
-
-**THE SYSTEM SHALL** accept trade network data in XML format following Patricians IV structure.
-
-**WHEN** XML data is unavailable **THE SYSTEM SHALL** fallback to hardcoded network data for testing and development.
-
-**THE SYSTEM SHALL** validate input data format and provide meaningful error messages for invalid data.
-
-### DR-002: Output Data Format
-
-**THE SYSTEM SHALL** save trained models in PyTorch .pt format with model metadata.
-
-**THE SYSTEM SHALL** generate analysis results in YAML format for structured output.
-
-**THE SYSTEM SHALL** create visualizations in PNG format for embeddings and network diagrams.
-
-## Integration Requirements
-
-### IR-001: API Integration
-
-**THE SYSTEM SHALL** provide a Python package interface for integration with other applications.
-
-**THE SYSTEM SHALL** support programmatic access to all major functions through well-defined APIs.
-
-**WHEN** integrating with external systems **THE SYSTEM SHALL** provide serializable prediction results.
-
-### IR-002: Development Integration
-
-**THE SYSTEM SHALL** integrate with standard Python development tools including pytest, black, and mypy.
-
-**THE SYSTEM SHALL** provide Makefile targets for common development tasks.
-
-**THE SYSTEM SHALL** support continuous integration workflows with automated testing.
-
-## Security Requirements
+- Maximum 2 model architectures for comparison
+- Modular design with clear separation of concerns
+- Comprehensive documentation for DrawIO file format
 
 ### SR-001: Data Protection
 
@@ -226,7 +156,16 @@
 - [ ] Generate comprehensive evaluation metrics
 - [ ] Create publication-quality visualizations
 
-### AC-003: Technical Quality
+### AC-003: Optimization Capabilities
+
+- [ ] Optimize production allocation for given resource targets
+- [ ] Calculate exact quantities including production chain dependencies
+- [ ] Ensure equal distribution of resources across all cities
+- [ ] Minimize total transportation costs using distance-based routing
+- [ ] Support configurable redundancy levels for risk mitigation
+- [ ] Handle multi-commodity optimization with consolidated shipping
+
+### AC-004: Technical Quality
 
 - [ ] Achieve >80% unit test coverage
 - [ ] Pass all integration tests
@@ -243,9 +182,30 @@
 - Network topology changes are infrequent
 - Users have basic understanding of graph neural networks
 
+### Optimization Assumptions
+
+- **Static Allocation**: System optimizes for current state, not dynamic reallocation over time
+- **Steady-State Operations**: No seasonal variations in production or demand
+- **Unlimited Production Capacity**: Cities can produce unlimited quantities of resources they can make
+- **Linear Transportation Costs**: Costs are proportional to distance from cities.drawio edge weights
+- **Equal Distribution Requirement**: All cities receive equal quantities regardless of size or wealth
+- **No Route Restrictions**: All city-to-city connections available for trade
+- **Equal Resource Priority**: All resources treated with same importance level
+- **Simplified Algorithm Approach**: Focus on linear programming for core optimization before advanced metaheuristics
+
+### Production Chain Assumptions
+
+- **Exact Quantity Planning**: System calculates precise amounts, not relative priorities
+- **Dependency Modeling**: Resource transformation chains fully captured in production relationships
+- **No Production Delays**: Instantaneous transformation of inputs to outputs
+- **Perfect Quality**: No waste or loss in production or transportation processes
+
 ### Constraints
 
 - Limited to medieval trade goods and cities from Patricians IV
 - Model complexity constrained by available computational resources
 - Training data is limited to game-based trade relationships
 - Performance targets based on single-GPU or CPU-only execution
+- Optimization algorithms must handle networks up to 50 cities and 100 goods
+- Redundancy levels configurable but limited by network connectivity
+- Transportation routes limited to connections defined in cities.drawio

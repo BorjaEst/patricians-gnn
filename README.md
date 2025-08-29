@@ -539,6 +539,244 @@ patricians-gnn visualize --type network --layout circular --output ./plots/
 patricians-gnn analyze --comprehensive --output ./analysis_report.yaml
 ```
 
+## 📋 Assumptions and Design Decisions
+
+### **Current System Assumptions:**
+
+#### **Optimization Scope:**
+
+- **Static Allocation**: System optimizes for current snapshot, not dynamic reallocation over time
+- **Steady-State Production**: No seasonal variations in production or demand considered
+- **Unlimited Capacity**: Cities can produce unlimited quantities of resources they're capable of producing
+
+#### **Transportation Model:**
+
+- **Linear Distance Costs**: Transportation costs are proportional to distance (from cities.drawio edge weights)
+- **No Route Restrictions**: All city-to-city connections are available for trade
+- **Homogeneous Shipping**: All goods have same transportation cost per distance unit
+
+#### **Distribution Strategy:**
+
+- **Equal Quantities**: Every city receives the same quantity of each resource regardless of size or wealth
+- **No City Prioritization**: Larger or wealthier cities don't receive preferential treatment
+- **Complete Coverage**: All cities must have access to all required resources
+
+#### **Risk and Redundancy:**
+
+- **Configurable Redundancy**: Minimum number of producers per resource set via environment variable
+- **No Catastrophic Planning**: System doesn't plan for worst-case scenarios (blockades, production failures)
+- **Equal Resource Priority**: Critical resources (Iron→Tools) treated same as luxury goods (Wine)
+
+#### **Production Planning:**
+
+- **Exact Quantities**: System calculates precise production amounts, not relative priorities
+- **Production Chain Modeling**: Accounts for resource transformation dependencies (Raw→Intermediate→Final)
+- **Dependency Tracking**: Automatically calculates upstream requirements for target production
+
+### **Future Improvements and Extensions:**
+
+#### **Dynamic Optimization (Phase 2):**
+
+```python
+# Future: Time-series optimization
+dynamic_optimizer = DynamicSupplyChainOptimizer()
+yearly_plan = dynamic_optimizer.optimize_multi_period(
+    seasons=['spring', 'summer', 'autumn', 'winter'],
+    demand_variations={'Grain': [0.8, 1.2, 1.5, 0.9]},
+    time_horizon=5  # years
+)
+```
+
+#### **Advanced Transportation Modeling:**
+
+```python
+# Future: Complex transportation costs
+transport_model = AdvancedTransportationModel(
+    ship_capacity_limits=True,
+    seasonal_route_availability=True,
+    fuel_costs_by_distance=True,
+    political_trade_restrictions=True
+)
+```
+
+#### **Risk and Resilience Planning:**
+
+```python
+# Future: Scenario-based optimization
+risk_optimizer = ResilientSupplyChainOptimizer()
+contingency_plan = risk_optimizer.plan_for_disruptions(
+    scenarios=['city_blockade', 'production_failure', 'route_closure'],
+    redundancy_strategy='geographic_distribution',
+    recovery_time_target=30  # days
+)
+```
+
+#### **Economic Sophistication:**
+
+```python
+# Future: Market-driven optimization
+market_optimizer = EconomicSupplyChainOptimizer()
+market_plan = market_optimizer.optimize_with_economics(
+    price_elasticity=True,
+    demand_curves=True,
+    competition_effects=True,
+    profit_maximization=True
+)
+```
+
+#### **City Differentiation:**
+
+```python
+# Future: Population-based distribution
+population_optimizer = PopulationAwareOptimizer()
+distribution_plan = population_optimizer.optimize_by_population(
+    city_populations={'Hamburg': 50000, 'Bergen': 15000},
+    resource_allocation_strategy='proportional_to_population',
+    luxury_vs_necessity_weighting=True
+)
+```
+
+#### **Multi-Objective Optimization:**
+
+```python
+# Future: Pareto frontier exploration
+multi_objective = MultiObjectiveOptimizer()
+pareto_solutions = multi_objective.find_pareto_frontier(
+    objectives=['minimize_cost', 'maximize_equity', 'minimize_risk'],
+    weights_range=[(0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]
+)
+```
+
+#### **Historical Validation:**
+
+```python
+# Future: Historical pattern analysis
+historical_validator = HistoricalPatternValidator()
+accuracy_score = historical_validator.validate_against_hanseatic_records(
+    optimization_solution=current_plan,
+    historical_data='hanseatic_trade_records_1400_1500.csv',
+    tolerance=0.15
+)
+```
+
+## 🔬 Research Applications
+
+### **Historical Economics Research:**
+
+- Compare optimized trade networks with actual Hanseatic League patterns
+- Analyze efficiency of medieval trade practices vs. modern optimization
+- Study evolution of trade network structure over time
+
+### **Game AI Development:**
+
+- Create intelligent NPC trading behavior based on optimization principles
+- Dynamic market simulation with realistic supply chain constraints
+- Adaptive difficulty based on player impact on trade networks
+
+### **Modern Supply Chain Insights:**
+
+- Apply medieval trade patterns to modern logistics challenges
+- Study resilience principles from decentralized historical networks
+- Benchmark modern optimization against proven historical systems
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
+
+## 📞 Contact
+
+For questions, suggestions, or collaboration opportunities, please open an issue on the GitHub repository.
+
+## 🎯 Supply Chain Optimization
+
+### **Resource Distribution Planning**
+
+The system includes advanced optimization capabilities for resource allocation and production planning across the Hanseatic trade network.
+
+#### **Core Optimization Objectives:**
+
+```python
+from patricians_gnn.optimization import SupplyChainOptimizer
+
+# Define production targets
+production_targets = {
+    'Wood': 100,
+    'Salt': 50,
+    'Tools': 75
+}
+
+# Configure optimization parameters
+optimizer = SupplyChainOptimizer(
+    redundancy_level=2,  # Minimum producers per resource
+    distribution_strategy='equal_quantities'  # Equal supply to all cities
+)
+
+# Solve optimal allocation
+solution = optimizer.optimize_allocation(
+    targets=production_targets,
+    network=trade_network
+)
+
+print("Optimal Production Plan:")
+for city, allocation in solution.city_allocations.items():
+    print(f"{city}: {allocation}")
+
+# Example output:
+# Hamburg: {'Wood': 45, 'Iron': 30}
+# Bergen: {'Wood': 55, 'Fish': 40}
+# Lubeck: {'Salt': 50, 'Tools': 25}
+```
+
+#### **Production Chain Analysis:**
+
+```python
+# Analyze resource dependencies
+chain_analysis = optimizer.analyze_production_chains(production_targets)
+
+print("Resource Requirements:")
+for resource, requirements in chain_analysis.dependencies.items():
+    print(f"{resource}: requires {requirements}")
+
+# Example output:
+# Salt: requires {'Wood': 0.8}  # 0.8 Wood per Salt
+# Tools: requires {'Iron': 1.2} # 1.2 Iron per Tools
+# Beer: requires {'Grain': 1.0, 'Hops': 0.3}
+
+print(f"Total Wood needed: {chain_analysis.total_requirements['Wood']}")
+# Output: Total Wood needed: 140 (100 direct + 40 for Salt production)
+```
+
+#### **Transportation Optimization:**
+
+```python
+# Optimize distribution routes
+route_plan = optimizer.optimize_distribution(
+    solution.city_allocations,
+    target_cities=trade_network.cities
+)
+
+print("Optimal Distribution Plan:")
+for route in route_plan.routes:
+    print(f"{route.origin} → {route.destination}: {route.goods} (distance: {route.distance})")
+
+# Calculate transportation costs
+total_cost = route_plan.total_transportation_cost
+print(f"Total transportation cost: {total_cost}")
+```
+
+### **Key Features:**
+
+- **Multi-Commodity Optimization**: Handle multiple resources simultaneously
+- **Production Chain Modeling**: Account for resource transformation dependencies
+- **Distance-Based Routing**: Use actual distances from cities.drawio edge weights
+- **Configurable Redundancy**: Set minimum number of producers per resource
+- **Equal Distribution**: Ensure every city receives equal quantities
+- **Risk Assessment**: Identify critical production nodes and vulnerabilities
+
 ## 🧠 Model Architecture
 
 ### Graph Neural Network Design
