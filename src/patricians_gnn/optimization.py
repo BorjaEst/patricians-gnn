@@ -101,51 +101,39 @@ class SupplyChainOptimizer:
 
     def _get_production_capabilities(self) -> torch.Tensor:
         """
-        Get production capabilities using trained GNN model.
+        Get production capabilities using actual production data from DrawIO files.
+
+        This ensures optimization only allocates production for city-resource pairs
+        that are explicitly defined in the production.drawio file.
 
         Returns:
-            Production capability matrix [cities x resources]
+            Production capability matrix [cities x resources] where 1.0 indicates
+            the city can produce the resource, 0.0 indicates it cannot.
         """
-        self.model.eval()
-        data = self.dataset.hetero_data.to(self.device)
+        n_cities = len(self.city_names)
+        n_resources = len(self.resource_names)
 
-        with torch.no_grad():
-            # Get embeddings
-            if hasattr(self.model, "forward"):
-                embeddings = self.model(data)
-            else:
-                # Fallback for trainer wrapper
-                embeddings = self.model.get_embeddings(data)
+        # Initialize capability matrix with zeros (no production by default)
+        capabilities = torch.zeros(n_cities, n_resources)
 
-            # Get production predictions
-            if isinstance(self.model, TradeNetworkGNN):
-                production_pred = self.model.predict_production(
-                    (
-                        embeddings["city"]
-                        if "city" in embeddings
-                        else embeddings["cities"]
-                    ),
-                    (
-                        embeddings["resource"]
-                        if "resource" in embeddings
-                        else embeddings["resources"]
-                    ),
-                )
-            else:
-                production_pred = self.model.predict_production(
-                    (
-                        embeddings["city"]
-                        if "city" in embeddings
-                        else embeddings["cities"]
-                    ),
-                    (
-                        embeddings["resource"]
-                        if "resource" in embeddings
-                        else embeddings["resources"]
-                    ),
-                )
+        # Create city and resource name to index mappings
+        city_to_idx = {city: idx for idx, city in enumerate(self.city_names)}
+        resource_to_idx = {
+            resource: idx for idx, resource in enumerate(self.resource_names)
+        }
 
-        return production_pred.cpu()
+        # Set capabilities to 1.0 for actual production edges
+        for edge in self.dataset.production_edges:
+            city_idx = city_to_idx.get(edge.city)
+            resource_idx = resource_to_idx.get(edge.resource)
+
+            if city_idx is not None and resource_idx is not None:
+                capabilities[city_idx, resource_idx] = 1.0
+
+        logger.info(
+            f"Built production capability matrix: {capabilities.sum().item():.0f} city-resource pairs can produce"
+        )
+        return capabilities
 
     def optimize_allocation(
         self,
