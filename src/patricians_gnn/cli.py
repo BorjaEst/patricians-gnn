@@ -261,8 +261,7 @@ def predict(
 
         allocation_plan = optimizer.optimize_allocation(
             production_targets=production_targets,
-            equal_distribution=equal_distribution,
-            redundancy_level=redundancy,
+            transport_weight=0.1,
         )
 
         # Display results
