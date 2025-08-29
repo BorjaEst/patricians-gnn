@@ -8,5 +8,6 @@
         "/^git */": false,
         "/^sudo */": false,
         "/.*/": true
-    }
+    },
+    "chat.agent.maxRequests": 250
 }

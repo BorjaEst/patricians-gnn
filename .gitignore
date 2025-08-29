@@ -219,3 +219,6 @@ __marimo__/
 temp/*
 *.tmp
 *.temp
+
+# Copilot
+Copilot-Processing.md
