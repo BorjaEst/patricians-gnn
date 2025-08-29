@@ -70,7 +70,7 @@ graph TB
 
 ### 1. Data Architecture
 
-#### TradeDataLoader (`src/patricians_iv_gnn/data.py`)
+#### TradeDataLoader (`src/patricians_gnn/data.py`)
 
 ```python
 class TradeDataLoader:
@@ -95,7 +95,7 @@ class TradeDataLoader:
 2. **Hardcoded Fallback** → Direct NetworkX Graph creation
 3. **Graph Conversion** → PyTorch Geometric HeteroData format
 
-#### TradeDataset (`src/patricians_iv_gnn/data.py`)
+#### TradeDataset (`src/patricians_gnn/data.py`)
 
 ```python
 class TradeDataset:
@@ -192,7 +192,7 @@ class LinkPredictor(nn.Module):
 
 ### 3. Training Architecture
 
-#### LinkPredictionTrainer (`src/patricians_iv_gnn/training.py`)
+#### LinkPredictionTrainer (`src/patricians_gnn/training.py`)
 
 ```python
 class LinkPredictionTrainer:
@@ -244,7 +244,7 @@ sequenceDiagram
 
 ### 4. Interface Design
 
-#### Command Line Interface (`src/patricians_iv_gnn/cli.py`)
+#### Command Line Interface (`src/patricians_gnn/cli.py`)
 
 ```python
 @app.command()
@@ -270,7 +270,7 @@ def train(
 
 ```python
 # High-level API for common tasks
-from patricians_iv_gnn import create_trainer, TradeDataLoader
+from patricians_gnn import create_trainer, TradeDataLoader
 
 # Simple training workflow
 loader = TradeDataLoader("data/goods.xml")

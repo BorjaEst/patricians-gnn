@@ -261,7 +261,7 @@ python -c "import torch_geometric; print('PyTorch Geometric installed successful
 
 ```python
 # Load and analyze the trade network
-from patricians_iv_gnn import TradeDataLoader
+from patricians_gnn import TradeDataLoader
 
 # Initialize data loader
 loader = TradeDataLoader()
@@ -283,7 +283,7 @@ good_nodes = [n for n in trade_graph.nodes() if trade_graph.nodes[n]['node_type'
 ### Train the GNN Model
 
 ```python
-from patricians_iv_gnn import create_trainer
+from patricians_gnn import create_trainer
 
 # Create and configure trainer
 trainer = create_trainer(
@@ -310,7 +310,7 @@ if training_history['val_metrics']:
 ### Make Trade Predictions
 
 ```python
-from patricians_iv_gnn import predict_trade_links
+from patricians_gnn import predict_trade_links
 
 # Predict individual trade relationships
 prediction_bergen_tools = predict_trade_links(
@@ -347,7 +347,7 @@ print(f"  Recommendation: {prediction_bergen_tools['recommendation']}")
 ### Analyze Learned Embeddings
 
 ```python
-from patricians_iv_gnn import visualize_embeddings
+from patricians_gnn import visualize_embeddings
 
 # Get embeddings from the trained model
 data = dataset.hetero_data
@@ -489,7 +489,7 @@ patricians-iv/
 ├── train.py                          # Training script and utilities
 ├── trade_loader.py                   # Data loading and preprocessing
 │
-├── src/patricians_iv_gnn/            # Main package directory
+├── src/patricians_gnn/            # Main package directory
 │   ├── __init__.py                   # Package initialization and exports
 │   ├── cli.py                        # Command-line interface
 │   ├── data.py                       # Data loading and preprocessing
@@ -517,7 +517,7 @@ patricians-iv/
 
 ### Key Components
 
-- **`src/patricians_iv_gnn/`**: Main implementation with modular architecture
+- **`src/patricians_gnn/`**: Main implementation with modular architecture
 - **`network.py`**: Standalone PyTorch Geometric implementation for experimentation
 - **`train.py`**: High-level training interface and model management
 - **`trade_loader.py`**: Data pipeline from XML to graph structures

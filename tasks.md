@@ -25,20 +25,20 @@
 - [x] **Task 1.1**: Implement TradeDataLoader class
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/data.py`
+  - **Files**: `src/patricians_gnn/data.py`
   - **Description**: XML parsing with hardcoded fallback network
   - **Outcome**: Supports 17 cities, 19 goods with fallback strategy
 
 - [x] **Task 1.2**: Create TradeDataset for PyTorch Geometric
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/data.py`
+  - **Files**: `src/patricians_gnn/data.py`
   - **Description**: HeteroData conversion with node features and edge indices
   - **Outcome**: Proper bipartite structure with multiple edge types
 
 - [x] **Task 1.3**: Implement graph validation and statistics
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/data.py` (line 187+)
+  - **Files**: `src/patricians_gnn/data.py` (line 187+)
   - **Description**: Network statistics and structure validation
   - **Outcome**: Comprehensive network analysis capabilities
 
@@ -47,7 +47,7 @@
 - [x] **Task 2.1**: Implement TradeNetworkGNN (Main Model)
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/models.py` (lines 15-100)
+  - **Files**: `src/patricians_gnn/models.py` (lines 15-100)
   - **Description**: Heterogeneous GNN with multi-task learning
   - **Features**: 3-layer SAGE convolution, dual link predictors
   - **Outcome**: 85-90% production accuracy, 80-85% supply accuracy
@@ -55,20 +55,20 @@
 - [x] **Task 2.2**: Implement SimpleTradeGNN (Lightweight Model)
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/models.py` (lines 100-150)
+  - **Files**: `src/patricians_gnn/models.py` (lines 100-150)
   - **Description**: Simplified GNN for quick experimentation
   - **Outcome**: Faster training with competitive performance
 
 - [x] **Task 2.3**: Implement SimpleHeteroGNN (Experimental Model)
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/models.py` (lines 183+)
+  - **Files**: `src/patricians_gnn/models.py` (lines 183+)
   - **Description**: Basic heterogeneous convolution model
   - **Outcome**: Baseline comparison model
 
 - [x] **Task 2.4**: Create LinkPredictor module
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/models.py` (lines 1-15)
+  - **Files**: `src/patricians_gnn/models.py` (lines 1-15)
   - **Description**: Multi-layer link prediction with sigmoid output
   - **Outcome**: Robust probability prediction for relationships
 
@@ -77,14 +77,14 @@
 - [x] **Task 3.1**: Implement LinkPredictionTrainer
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/training.py`
+  - **Files**: `src/patricians_gnn/training.py`
   - **Description**: Complete training loop with evaluation
   - **Features**: AUC/AP metrics, early stopping, model checkpointing
   - **Outcome**: ~2-3 minute training time, comprehensive metrics
 
 - [x] **Task 3.2**: Create trainer factory function
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/training.py` (create_trainer)
+  - **Files**: `src/patricians_gnn/training.py` (create_trainer)
   - **Description**: Simplified model and trainer instantiation
   - **Outcome**: One-line trainer creation with sensible defaults
 
@@ -93,14 +93,14 @@
 - [x] **Task 4.1**: Implement model evaluation functions
 
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/evaluation.py`
+  - **Files**: `src/patricians_gnn/evaluation.py`
   - **Description**: Comprehensive metrics and analysis
   - **Features**: AUC, AP, accuracy, embeddings analysis
   - **Outcome**: Publication-quality evaluation capabilities
 
 - [x] **Task 4.2**: Create visualization utilities
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/evaluation.py` (visualize_embeddings)
+  - **Files**: `src/patricians_gnn/evaluation.py` (visualize_embeddings)
   - **Description**: t-SNE embeddings, similarity heatmaps
   - **Outcome**: Clear visual analysis of learned representations
 
@@ -109,14 +109,14 @@
 - [ ] **Task 5.1**: Command Line Interface
 
   - **Status**: 🔄 In Progress
-  - **Files**: `src/patricians_iv_gnn/cli.py`
+  - **Files**: `src/patricians_gnn/cli.py`
   - **Description**: Training, prediction, and analysis commands
   - **Commands**: `train`, `predict`, `analyze` (skeleton implemented)
   - **Outcome**: CLI structure complete, but function implementations pending
 
 - [x] **Task 5.2**: Python Package Structure
   - **Status**: ✅ Completed
-  - **Files**: `src/patricians_iv_gnn/__init__.py`, `pyproject.toml`
+  - **Files**: `src/patricians_gnn/__init__.py`, `pyproject.toml`
   - **Description**: Proper package initialization and dependencies
   - **Outcome**: Installable package with clear API exports
 
