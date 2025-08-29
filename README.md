@@ -10,6 +10,8 @@ This project implements a heterogeneous Graph Neural Network (GNN) to analyze an
 
 - **Bipartite Graph Structure**: Separate modeling of cities and goods as distinct node types
 - **Multi-relation Edges**: Supply, production, and requirement relationships
+- **DrawIO Data Pipeline**: Extract trade network data from human-created diagrams
+- **Dynamic Data Loading**: Support for both DrawIO XML files and hardcoded fallback
 - **PyTorch Geometric**: Modern GNN implementation with heterogeneous graph support
 - **Predictive Analytics**: Trade route optimization and supply chain forecasting
 - **Medieval Economics**: Authentic Hanseatic League trade network modeling
@@ -257,15 +259,62 @@ python -c "import torch_geometric; print('PyTorch Geometric installed successful
 
 ## 📊 Usage
 
+### Working with DrawIO Data Pipeline
+
+The system supports loading trade network data from DrawIO diagram files located in the `/data` directory.
+
+#### **Data Files Structure:**
+
+```
+data/
+├── cities.drawio      # City definitions with production capabilities
+├── production.drawio  # City-to-resource production relationships
+├── resources.drawio   # Resource requirements and production chains
+```
+
+#### **Loading Data from DrawIO Files:**
+
+```python
+from patricians_gnn import TradeDataLoader, TradeDataset, DrawIOParser
+
+# Load from DrawIO files (primary data source)
+loader = TradeDataLoader(data_path="./data")
+dataset = TradeDataset(loader)
+
+# Direct parsing for analysis
+parser = DrawIOParser("./data")
+cities, resources, relationships = parser.parse_all()
+
+print(f"Parsed {len(cities)} cities, {len(resources)} resources")
+print(f"Found {len(relationships)} production relationships")
+```
+
+#### **Data Pipeline Validation:**
+
+```python
+# Validate data consistency across DrawIO files
+try:
+    trade_graph = loader.load_from_xml()
+    print("✅ DrawIO data loaded successfully")
+
+    # Check network integrity
+    stats = loader.get_statistics()
+    print(f"Network: {stats['num_nodes']} nodes, {stats['num_edges']} edges")
+
+except Exception as e:
+    print(f"⚠️  DrawIO parsing failed: {e}")
+    print("🔄 Using hardcoded network data as fallback")
+```
+
 ### Basic Network Analysis
 
 ```python
 # Load and analyze the trade network
-from patricians_gnn import TradeDataLoader
+from patricians_gnn import TradeDataLoader, TradeDataset
 
-# Initialize data loader
-loader = TradeDataLoader()
-dataset = loader.create_dataset()
+# Initialize data loader (tries DrawIO first, falls back to hardcoded)
+loader = TradeDataLoader("./data")
+dataset = TradeDataset(loader)
 
 # Basic network statistics
 stats = loader.get_statistics()
@@ -418,6 +467,78 @@ for good, impact in market_state['price_changes'].items():
     print(f"  {good}: {impact['price_change']:+.1%}")
 ```
 
+## 🛠️ Command Line Interface
+
+The system provides comprehensive CLI commands for training, prediction, and data pipeline management.
+
+### Data Pipeline Commands
+
+```bash
+# Process DrawIO files and validate data
+patricians-gnn process-drawio --data-dir ./data --output ./outputs/network.json
+
+# Validate data consistency across files
+patricians-gnn validate-data --data-dir ./data
+
+# Export processed network in various formats
+patricians-gnn export-graph --format json --output ./exports/
+patricians-gnn export-graph --format csv --output ./exports/
+patricians-gnn export-graph --format pickle --output ./exports/
+
+# Analyze data statistics
+patricians-gnn data-stats --data-dir ./data
+```
+
+### Training Commands
+
+```bash
+# Train with default parameters
+patricians-gnn train --data-dir ./data --output ./models/
+
+# Train with custom parameters
+patricians-gnn train \
+  --data-dir ./data \
+  --output ./models/ \
+  --epochs 150 \
+  --learning-rate 0.005 \
+  --hidden-dim 128 \
+  --num-layers 4 \
+  --gpu
+
+# Resume training from checkpoint
+patricians-gnn train \
+  --resume ./models/checkpoint_50.pth \
+  --epochs 100
+```
+
+### Prediction Commands
+
+```bash
+# Predict individual trade relationships
+patricians-gnn predict --city Bergen --good Tools
+patricians-gnn predict --city Hamburg --good Wine --detailed
+
+# Batch predictions from file
+patricians-gnn predict-batch --queries ./queries.json --output ./predictions.json
+
+# Analyze supply chains
+patricians-gnn analyze --city Lubeck --supply-chain Tools
+patricians-gnn analyze --network-stats --trade-hubs
+```
+
+### Analysis Commands
+
+```bash
+# Generate embeddings visualization
+patricians-gnn visualize --type embeddings --output ./plots/
+
+# Create network diagrams
+patricians-gnn visualize --type network --layout circular --output ./plots/
+
+# Export analysis results
+patricians-gnn analyze --comprehensive --output ./analysis_report.yaml
+```
+
 ## 🧠 Model Architecture
 
 ### Graph Neural Network Design
@@ -493,6 +614,7 @@ patricians-iv/
 │   ├── __init__.py                   # Package initialization and exports
 │   ├── cli.py                        # Command-line interface
 │   ├── data.py                       # Data loading and preprocessing
+│   ├── drawio_parser.py              # DrawIO XML parsing utilities
 │   ├── models.py                     # GNN model architectures
 │   ├── training.py                   # Training utilities and loops
 │   └── evaluation.py                 # Model evaluation and analysis
@@ -512,7 +634,10 @@ patricians-iv/
 │   └── distances.csv                 # Computed city distances
 │
 └── data/                             # Raw and processed data
-    └── goods.xml                     # Original Patricians IV trade data
+    ├── cities.drawio                 # DrawIO city definitions and attributes
+    ├── production.drawio             # DrawIO production relationship diagrams
+    ├── resources.drawio              # DrawIO resource requirements and chains
+    └── goods.xml                     # Fallback trade network data
 ```
 
 ### Key Components

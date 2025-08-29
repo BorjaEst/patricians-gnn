@@ -6,9 +6,17 @@
 
 ```mermaid
 graph TB
-    subgraph "Data Layer"
-        XML[XML Trade Data]
-        HC[Hardcoded Network]
+    subgraph "Data Source Layer"
+        DRAWIO[DrawIO XML Files]
+        CITIES[cities.drawio]
+        PROD[production.drawio]
+        RES[resources.drawio]
+        HC[Hardcoded Fallback]
+    end
+
+    subgraph "Data Pipeline Layer"
+        DIP[DrawIOParser]
+        VAL[Data Validation]
         TDL[TradeDataLoader]
         TDS[TradeDataset]
     end
@@ -38,10 +46,15 @@ graph TB
         PRED[Predictions]
         ANAL[Analysis Results]
         MODELS[Saved Models]
+        EXPORT[Data Exports]
     end
 
-    XML --> TDL
+    CITIES --> DIP
+    PROD --> DIP
+    RES --> DIP
     HC --> TDL
+    DIP --> VAL
+    VAL --> TDL
     TDL --> TDS
     TDS --> TGNN
     TDS --> SGNN
@@ -56,6 +69,7 @@ graph TB
     CT --> TO
     LPT --> EV
 
+    CLI --> DIP
     CLI --> CT
     NB --> CT
     API --> CT
@@ -64,11 +78,42 @@ graph TB
     LPT --> PRED
     EV --> ANAL
     LPT --> MODELS
+    DIP --> EXPORT
 ```
 
 ## Component Design
 
 ### 1. Data Architecture
+
+#### DrawIOParser (`src/patricians_gnn/drawio_parser.py`)
+
+```python
+class DrawIOParser:
+    """Parse DrawIO XML files to extract trade network data."""
+
+    def __init__(self, data_dir: Union[str, Path]):
+        self.data_dir = Path(data_dir)
+        self.cities_file = self.data_dir / "cities.drawio"
+        self.production_file = self.data_dir / "production.drawio"
+        self.resources_file = self.data_dir / "resources.drawio"
+
+    def parse_all(self) -> Tuple[List[Dict], List[Dict], List[Dict]]:
+        """Parse all drawio files and return cities, resources, and relationships."""
+```
+
+**Design Decisions:**
+
+- **Modular Parsing**: Separate methods for each DrawIO file type (cities, production, resources)
+- **XML Validation**: Comprehensive validation with detailed error messages and consistency checks
+- **Flexible Structure**: Handles DrawIO's mxGraphModel format with object elements and edge connections
+- **Robust Error Handling**: Graceful degradation with detailed logging for parsing failures
+
+**Data Extraction Pipeline:**
+
+1. **cities.drawio** → Extract city objects with name, produces list, population data
+2. **production.drawio** → Parse city-resource edge connections with weights
+3. **resources.drawio** → Extract resource requirements and production chains
+4. **Validation** → Cross-reference consistency and relationship integrity
 
 #### TradeDataLoader (`src/patricians_gnn/data.py`)
 
@@ -76,24 +121,66 @@ graph TB
 class TradeDataLoader:
     """Load and preprocess Patricians IV trade network data."""
 
-    def __init__(self, xml_path: Optional[str] = None):
-        self.xml_path = xml_path
-        self.graph: Optional[nx.Graph] = None
+    def __init__(self, data_path: Union[str, Path]):
+        self.data_path = Path(data_path)
         self.cities: List[str] = []
         self.goods: List[str] = []
+        self.graph: Optional[nx.Graph] = None
+
+    def load_from_xml(self) -> nx.Graph:
+        """Load from DrawIO files or fall back to hardcoded data."""
 ```
 
 **Design Decisions:**
 
-- **Fallback Strategy**: XML loading with hardcoded network fallback ensures robustness
-- **NetworkX Foundation**: Provides flexible graph manipulation before PyTorch Geometric conversion
-- **Lazy Loading**: Data loaded on demand to optimize memory usage
+- **Primary Source Strategy**: DrawIO files as primary data source with hardcoded fallback
+- **NetworkX Foundation**: Maintains existing graph manipulation capabilities
+- **Backward Compatibility**: Preserves existing API while adding DrawIO support
+- **Error Resilience**: Automatic fallback ensures system availability even with corrupted data files
 
 **Data Flow:**
 
-1. **XML Parsing** → NetworkX Graph → Validation
+1. **DrawIO Parsing** → Structured Data → NetworkX Graph → Validation
 2. **Hardcoded Fallback** → Direct NetworkX Graph creation
 3. **Graph Conversion** → PyTorch Geometric HeteroData format
+
+#### Data Pipeline Workflow
+
+```mermaid
+flowchart TD
+    A[DrawIO Files] --> B{Parser}
+    B -->|cities.drawio| C[Extract Cities]
+    B -->|production.drawio| D[Extract Production Links]
+    B -->|resources.drawio| E[Extract Resource Requirements]
+
+    C --> F[Data Validation]
+    D --> F
+    E --> F
+
+    F -->|Pass| G[Build NetworkX Graph]
+    F -->|Fail| H[Error Logging + Fallback]
+    H --> I[Hardcoded Network]
+
+    G --> J[Convert to HeteroData]
+    I --> J
+
+    J --> K[GNN Training]
+
+    G --> L[Export Options]
+    L --> M[JSON Export]
+    L --> N[CSV Export]
+    L --> O[NetworkX Pickle]
+```
+
+**Data Processing Steps:**
+
+1. **File Discovery**: Locate cities.drawio, production.drawio, resources.drawio in data directory
+2. **XML Parsing**: Parse mxGraphModel structure to extract objects and edges
+3. **Entity Extraction**: Extract cities with attributes (name, produces, population)
+4. **Relationship Mapping**: Build city-resource and resource-resource relationships
+5. **Validation**: Cross-reference consistency, check for missing entities
+6. **Network Construction**: Build NetworkX MultiDiGraph with typed nodes and edges
+7. **Format Conversion**: Transform to PyTorch Geometric HeteroData for GNN compatibility
 
 #### TradeDataset (`src/patricians_gnn/data.py`)
 

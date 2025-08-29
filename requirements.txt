@@ -6,6 +6,9 @@ scikit-learn
 networkx
 matplotlib
 plotly
+seaborn
 numpy
 pytest
 pyyaml
+typer
+rich

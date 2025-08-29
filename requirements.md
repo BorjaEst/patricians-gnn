@@ -10,11 +10,17 @@
 
 ### FR-001: Data Loading and Preprocessing
 
-**WHEN** the system loads trade network data from XML or hardcoded sources **THE SYSTEM SHALL** create a bipartite graph structure with 17 cities and 19 goods as distinct node types.
+**WHEN** the system loads trade network data from DrawIO XML files **THE SYSTEM SHALL** parse cities.drawio, production.drawio, and resources.drawio to extract structured trade network information.
 
-**WHEN** processing trade relationships **THE SYSTEM SHALL** support multiple edge types including "produces", "requires", and supply chain relationships.
+**WHEN** processing DrawIO files **THE SYSTEM SHALL** extract city attributes including name, produces list, and population data (poor, wealthy, rich).
 
-**WHEN** validating network structure **THE SYSTEM SHALL** ensure bipartite separation between cities and goods with directed edges capturing flow relationships.
+**WHEN** processing production relationships **THE SYSTEM SHALL** parse XML edges connecting cities to resources with appropriate weights and relationship types.
+
+**WHEN** DrawIO files are unavailable **THE SYSTEM SHALL** fall back to hardcoded network data to ensure system availability.
+
+**THE SYSTEM SHALL** validate data consistency across DrawIO files including city-resource relationships and reference integrity.
+
+**WHEN** creating the network structure **THE SYSTEM SHALL** build a bipartite graph with 17+ cities and 19+ goods as distinct node types from parsed data.
 
 ### FR-002: Graph Neural Network Architecture
 
@@ -80,13 +86,31 @@
 
 **THE SYSTEM SHALL** provide interactive analysis capabilities through Jupyter notebook interface.
 
+### FR-011: Data Pipeline Management
+
+**THE SYSTEM SHALL** provide a DrawIOParser class to extract trade network data from XML-based diagram files.
+
+**WHEN** parsing cities.drawio **THE SYSTEM SHALL** extract city objects with label, type, produces, and population attributes.
+
+**WHEN** parsing production.drawio **THE SYSTEM SHALL** extract production relationships between cities and resources with edge weights.
+
+**WHEN** parsing resources.drawio **THE SYSTEM SHALL** extract resource nodes and their production requirements from other resources.
+
+**THE SYSTEM SHALL** validate parsed data for consistency including duplicate detection and reference verification.
+
+**WHEN** data validation fails **THE SYSTEM SHALL** provide detailed error messages with file locations and recommendations for fixes.
+
 ### FR-010: Command Line Interface
 
-**THE SYSTEM SHALL** provide CLI commands for training, prediction, and analysis operations.
+**THE SYSTEM SHALL** provide CLI commands for training, prediction, analysis, and data pipeline operations.
 
 **WHEN** using CLI for training **THE SYSTEM SHALL** accept parameters for data path, output directory, epochs, learning rate, hidden dimensions, and GPU usage.
 
 **WHEN** making predictions via CLI **THE SYSTEM SHALL** accept city and good names and return formatted prediction results.
+
+**WHEN** using data pipeline commands **THE SYSTEM SHALL** provide process-drawio, validate-data, and export-graph subcommands.
+
+**THE SYSTEM SHALL** support --data-dir parameter to specify location of DrawIO files for processing.
 
 ## Non-Functional Requirements
 
