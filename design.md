@@ -384,7 +384,7 @@ def visualize_embeddings(model, dataset, output_dir="outputs/"):
 
 - **Time**: O(E _ H _ L) where E = edges, H = hidden dim, L = layers
 - **Space**: O(N \* H + E) where N = nodes
-- **Expected**: ~2-3 minutes for 36 nodes, 45 edges on CPU
+- **Expected**: ~2-3 minutes for 36 nodes, 94 edges on CPU
 
 **Inference Complexity:**
 
@@ -410,7 +410,7 @@ def forward_with_checkpointing(self, x_dict, edge_index_dict):
 **Current Scale:**
 
 - 17 cities, 19 goods (36 nodes total)
-- ~45 edges
+- ~94 edges
 - 64-dimensional embeddings
 - 3-layer GNN architecture
 

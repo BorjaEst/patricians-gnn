@@ -44,7 +44,7 @@
 
 **THE SYSTEM SHALL** support multi-task learning with simultaneous prediction of production and supply capabilities.
 
-**WHEN** training the model **THE SYSTEM SHALL** complete training in under 5 minutes on modern hardware with configurable epochs (default 100).
+**WHEN** training the model **THE SYSTEM SHALL** complete training in under 3 minutes on modern hardware with configurable epochs (default 100).
 
 **THE SYSTEM SHALL** provide real-time inference capabilities with response times under 1 millisecond per query.
 

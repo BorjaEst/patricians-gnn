@@ -1,4 +1,8 @@
-# Pa## 🏛️ Project Overview
+# Patricians IV Trade Network Analysis with Graph Neural Networks
+
+A graph neural network implementation for analyzing the medieval trade network from Patricians IV, modeling supply chains, production capabilities, and trade relationships between Hanseatic League cities.
+
+## 🏛️ Project Overview
 
 This project implements a heterogeneous Graph Neural Network (GNN) to analyze and predict trade relationships in the Patricians IV game universe. The network models 17 major Hanseatic cities and 19 different trade goods, capturing the complex supply chains and production dependencies of medieval commerce.
 
@@ -153,25 +157,7 @@ class TradeNetworkGNN(nn.Module):
         self.route_optimizer = RouteOptimizer(64)
 ```
 
-## 🚀 Getting Startedrade Network Analysis with Graph Neural Networks
-
-A graph neural network implementation for analyzing the medieval trade network from Patricians IV, modeling supply chains, production capabilities, and trade relationships between Hanseatic League cities.
-
-## 🏛️ Project Overview
-
-This project implements a heterogeneous Graph Neural Network (GNN) to analyze and predict trade relationships in the Patricians IV game universe. The network models 17 major Hanseatic cities and 19 different trade goods, capturing the complex supply chains and production dependencies of medieval commerce.
-
-### Key Features
-
-- **Bipartite Graph Structure**: Separate modeling of cities and goods as distinct node types
-- **Multi-relation Edges**: Supply, production, and requirement relationships
-- **PyTorch Geometric**: Modern GNN implementation with heterogeneous graph support
-- **Predictive Analytics**: Trade route optimization and supply chain forecasting
-- **Medieval Economics**: Authentic Hanseatic League trade network modeling
-
-## 🗺️ Trade Network Structure
-
-The following diagram shows a simplified view of the trade network, highlighting key cities and goods with their relationships. The complete network includes 17 cities and 19 goods:
+## 🚀 Getting Started
 
 ```mermaid
 flowchart TB
@@ -309,12 +295,16 @@ trainer = create_trainer(
 )
 
 # Train the model (takes ~2-3 minutes)
-results = trainer.train(epochs=100)
+training_history = trainer.train(epochs=100)
 
 # Training results include:
-print(f"Production accuracy: {results['production_accuracy']:.3f}")
-print(f"Supply prediction accuracy: {results['supply_accuracy']:.3f}")
-print(f"Final loss: {results['final_loss']:.6f}")
+print("Training completed!")
+print(f"Training losses: {len(training_history['train_losses'])} epochs")
+print(f"Final training loss: {training_history['train_losses'][-1]:.6f}")
+if training_history['val_metrics']:
+    final_metrics = training_history['val_metrics'][-1]
+    print(f"Final validation AUC: {final_metrics['produces_auc']:.3f}")
+    print(f"Final validation AP: {final_metrics['produces_ap']:.3f}")
 ```
 
 ### Make Trade Predictions
@@ -322,29 +312,36 @@ print(f"Final loss: {results['final_loss']:.6f}")
 ```python
 from patricians_iv_gnn import predict_trade_links
 
-# Predict trade relationships
-predictions = predict_trade_links(
+# Predict individual trade relationships
+prediction_bergen_tools = predict_trade_links(
     trainer.model,
     dataset,
-    queries=[
-        ('Bergen', 'Tools'),
-        ('Hamburg', 'Pelts'),
-        ('Stockholm', 'Wine')
-    ]
+    city='Bergen',
+    good='Tools'
 )
 
-# Example output:
-for query, pred in predictions.items():
-    city, good = query
-    print(f"{city} → {good}:")
-    print(f"  Production probability: {pred['production_prob']:.3f}")
-    print(f"  Supply probability: {pred['supply_prob']:.3f}")
-    print(f"  Recommendation: {pred['recommendation']}")
+prediction_hamburg_pelts = predict_trade_links(
+    trainer.model,
+    dataset,
+    city='Hamburg',
+    good='Pelts'
+)
+
+prediction_stockholm_wine = predict_trade_links(
+    trainer.model,
+    dataset,
+    city='Stockholm',
+    good='Wine'
+)
+
+# Example output for Bergen → Tools:
+print(f"Bergen → Tools:")
+print(f"  Supply probability: {prediction_bergen_tools['supply_probability']:.3f}")
+print(f"  Recommendation: {prediction_bergen_tools['recommendation']}")
 
 # Bergen → Tools:
-#   Production probability: 0.234
 #   Supply probability: 0.756
-#   Recommendation: Import recommended - low production but high supply access
+#   Recommendation: High potential
 ```
 
 ### Analyze Learned Embeddings
@@ -352,21 +349,46 @@ for query, pred in predictions.items():
 ```python
 from patricians_iv_gnn import visualize_embeddings
 
-# Visualize city and good embeddings
-embedding_analysis = visualize_embeddings(
-    trainer.model,
-    dataset,
-    output_dir="outputs/"
+# Get embeddings from the trained model
+data = dataset.hetero_data
+node_embeddings = trainer.model(data)
+
+# Extract city and good embeddings
+city_embeddings = node_embeddings['city'].detach().numpy()  # 17 x 64
+good_embeddings = node_embeddings['good'].detach().numpy()  # 19 x 64
+
+# Create visualizations
+city_labels = dataset.data_loader.cities
+good_labels = dataset.data_loader.goods
+
+# Visualize city embeddings
+city_fig = visualize_embeddings(
+    city_embeddings,
+    city_labels,
+    title="City Trade Patterns",
+    save_path="outputs/city_embeddings.png"
 )
 
-# Get learned representations
-city_embeddings = embedding_analysis['city_embeddings']  # 17 x 64
-good_embeddings = embedding_analysis['good_embeddings']  # 19 x 64
+# Visualize good embeddings
+good_fig = visualize_embeddings(
+    good_embeddings,
+    good_labels,
+    title="Good Categories",
+    save_path="outputs/good_embeddings.png"
+)
 
-# Find most similar cities based on trade patterns
-city_similarities = embedding_analysis['city_similarities']
+# Compute city similarities
+from sklearn.metrics.pairwise import cosine_similarity
+city_similarities = cosine_similarity(city_embeddings)
+
 print("Most similar cities to Hamburg:")
-for city, similarity in city_similarities['Hamburg'][:5]:
+hamburg_idx = city_labels.index('Hamburg')
+similarities = city_similarities[hamburg_idx]
+similar_indices = similarities.argsort()[-6:-1][::-1]  # Top 5 excluding itself
+
+for idx in similar_indices:
+    city = city_labels[idx]
+    similarity = similarities[idx]
     print(f"  {city}: {similarity:.3f}")
 
 # Output: Bremen: 0.892, Lubeck: 0.845, Rostock: 0.789...
@@ -443,7 +465,7 @@ for good, impact in market_state['price_changes'].items():
 ### Graph Structure
 
 - **Nodes**: 36 total (17 cities + 19 goods)
-- **Edges**: ~45 relationships (supply, production, requirements)
+- **Edges**: ~94 relationships (supply, production, requirements)
 - **Bipartite**: Clear separation between cities and goods
 - **Directed**: Captures flow of goods and dependencies
 
@@ -466,7 +488,6 @@ patricians-iv/
 ├── network.ipynb                     # Interactive analysis notebook
 ├── train.py                          # Training script and utilities
 ├── trade_loader.py                   # Data loading and preprocessing
-├── example.py                        # Basic usage examples
 │
 ├── src/patricians_iv_gnn/            # Main package directory
 │   ├── __init__.py                   # Package initialization and exports

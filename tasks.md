@@ -2,9 +2,9 @@
 
 ## Project Status Overview
 
-**Current State**: Core implementation completed with functional GNN models, training pipeline, and evaluation framework.
+**Current State**: Core implementation completed with functional GNN models, training pipeline, and evaluation framework. CLI structure implemented but functionality pending.
 
-**Next Phase**: Documentation completion, testing enhancement, and feature optimization.
+**Next Phase**: API alignment completion, testing enhancement, and example creation.
 
 ## Task Categories
 
@@ -104,15 +104,15 @@
   - **Description**: t-SNE embeddings, similarity heatmaps
   - **Outcome**: Clear visual analysis of learned representations
 
-### Interface Development ✅
+### Interface Development 🔄
 
-- [x] **Task 5.1**: Command Line Interface
+- [ ] **Task 5.1**: Command Line Interface
 
-  - **Status**: ✅ Completed
+  - **Status**: 🔄 In Progress
   - **Files**: `src/patricians_iv_gnn/cli.py`
   - **Description**: Training, prediction, and analysis commands
-  - **Commands**: `train`, `predict`, `analyze`
-  - **Outcome**: Full CLI functionality with typer framework
+  - **Commands**: `train`, `predict`, `analyze` (skeleton implemented)
+  - **Outcome**: CLI structure complete, but function implementations pending
 
 - [x] **Task 5.2**: Python Package Structure
   - **Status**: ✅ Completed
@@ -181,12 +181,13 @@
 
 ### Example Scripts 📋
 
-- [x] **Task 8.1**: Create comprehensive example.py
+- [ ] **Task 8.1**: Create comprehensive example.py
 
-  - **Status**: ✅ Completed
+  - **Status**: 📋 Planned
   - **Files**: `example.py`
   - **Description**: Quick start example with full workflow
-  - **Outcome**: Working demonstration script
+  - **Dependencies**: API alignment completion
+  - **Estimated Effort**: 1 day
 
 - [ ] **Task 8.2**: Jupyter notebook tutorials
   - **Status**: 📋 Planned
@@ -342,31 +343,48 @@
 
 ## Immediate Next Steps (Next 1-2 Weeks)
 
-### Priority 1: Testing & Validation 🔄
+### Priority 1: API Alignment & Examples 🔄
 
-- [ ] **Immediate Task A**: Enhance test coverage to 80%+
+- [ ] **Immediate Task A**: Complete CLI implementation
+
+  - **Focus Areas**: Connect CLI commands to actual functionality
+  - **Timeline**: 2-3 days
+  - **Success Criteria**: Working train, predict, and analyze commands
+
+- [ ] **Immediate Task B**: Create comprehensive example.py
+  - **Implementation**: Full workflow demonstration with corrected APIs
+  - **Timeline**: 1 day
+  - **Success Criteria**: Working end-to-end example script
+
+### Priority 2: Testing & Validation 🔄
+
+- [ ] **Immediate Task C**: Enhance test coverage to 80%+
 
   - **Focus Areas**: Model architectures, data loading, training pipeline
   - **Timeline**: 3-4 days
   - **Success Criteria**: All tests pass, coverage reports generated
 
-- [ ] **Immediate Task B**: Performance benchmarking
+- [ ] **Immediate Task D**: Performance benchmarking
   - **Metrics**: Training time, memory usage, prediction accuracy
   - **Timeline**: 1-2 days
   - **Success Criteria**: Documented performance baselines
 
-### Priority 2: Advanced Analytics Implementation 🔄
+### Priority 3: Advanced Analytics Implementation 🔄
 
-- [ ] **Immediate Task C**: Supply chain bottleneck detection
+- [ ] **Immediate Task E**: Supply chain bottleneck detection
 
   - **Implementation**: Centrality analysis + GNN embeddings
   - **Timeline**: 2-3 days
   - **Success Criteria**: Identifies critical trade nodes/routes
 
-- [ ] **Immediate Task D**: Market disruption simulation
+- [ ] **Immediate Task F**: Market disruption simulation
   - **Implementation**: Node removal impact analysis
   - **Timeline**: 2-3 days
   - **Success Criteria**: Quantifies disruption propagation
+
+### Priority 4: Code Quality & CI/CD 📋
+
+- [ ] **Immediate Task G**: Setup continuous integration
 
 ### Priority 3: Code Quality & CI/CD 📋
 
