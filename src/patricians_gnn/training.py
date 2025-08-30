@@ -16,25 +16,27 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .data import TradeDataset
-from .models import GNNTrainer, SimpleHeteroGNN, TradeNetworkGNN
+from .models import TradeNetworkGNN
 
 logger = logging.getLogger(__name__)
 
 
-class StreamlinedTrainer:
+class TradeNetworkTrainer:
     """
-    Focused trainer for supply chain optimization tasks.
+    Specialized trainer for TradeNetworkGNN models.
 
-    Supports multi-task learning for production and supply prediction
-    with performance monitoring and model checkpointing.
+    Optimized specifically for supply chain optimization tasks
+    with the TradeNetworkGNN architecture.
     """
 
-    def __init__(self, model: nn.Module, dataset: TradeDataset, device: str = "auto"):
+    def __init__(
+        self, model: TradeNetworkGNN, dataset: TradeDataset, device: str = "auto"
+    ):
         """
-        Initialize the streamlined trainer.
+        Initialize the trainer for TradeNetworkGNN.
 
         Args:
-            model: GNN model to train
+            model: TradeNetworkGNN model to train
             dataset: TradeDataset instance
             device: Device to use ('auto', 'cpu', 'cuda')
         """
@@ -46,18 +48,81 @@ class StreamlinedTrainer:
 
         self.model = model.to(self.device)
         self.dataset = dataset
-        self.trainer = GNNTrainer(model, self.device)
+
+        # Optimization setup
+        self.optimizer = None
+        self.scheduler = None
 
         # Training state
         self.training_history = {}
         self.best_accuracy = 0.0
         self.best_model_state = None
 
-        logger.info(f"Initialized StreamlinedTrainer on device: {self.device}")
+        logger.info(f"Initialized TradeNetworkTrainer on device: {self.device}")
         logger.info(f"Model: {type(model).__name__}")
         logger.info(
             f"Dataset: {len(dataset.city_names)} cities, {len(dataset.resource_names)} resources"
         )
+
+    def setup_optimization(self, lr: float = 0.01, weight_decay: float = 1e-4):
+        """
+        Setup optimizer and scheduler.
+
+        Args:
+            lr: Learning rate
+            weight_decay: Weight decay for regularization
+        """
+        self.optimizer = torch.optim.Adam(
+            self.model.parameters(), lr=lr, weight_decay=weight_decay
+        )
+        self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            self.optimizer, mode="min", factor=0.5, patience=10
+        )
+
+    def train_step(self, data, production_targets) -> Dict[str, float]:
+        """Single training step."""
+        self.model.train()
+
+        # Forward pass
+        embeddings = self.model(data)
+        production_pred = self.model.predict_production(
+            embeddings["city"], embeddings["resource"]
+        )
+
+        # Compute loss
+        production_loss = F.binary_cross_entropy(production_pred, production_targets)
+
+        # Backward pass
+        self.optimizer.zero_grad()
+        production_loss.backward()
+        self.optimizer.step()
+
+        return {
+            "total_loss": production_loss.item(),
+            "production_loss": production_loss.item(),
+        }
+
+    def evaluate(self, data, production_targets) -> Dict[str, float]:
+        """Evaluate model performance."""
+        self.model.eval()
+
+        with torch.no_grad():
+            embeddings = self.model(data)
+            production_pred = self.model.predict_production(
+                embeddings["city"], embeddings["resource"]
+            )
+
+            production_loss = F.binary_cross_entropy(
+                production_pred, production_targets
+            )
+            production_acc = (
+                ((production_pred > 0.5) == (production_targets > 0.5)).float().mean()
+            )
+
+        return {
+            "production_loss": production_loss.item(),
+            "production_accuracy": production_acc.item(),
+        }
 
     def train_multi_task(
         self,
@@ -88,7 +153,7 @@ class StreamlinedTrainer:
         start_time = time.time()
 
         # Setup optimization
-        self.trainer.setup_optimization(lr=learning_rate, weight_decay=weight_decay)
+        self.setup_optimization(lr=learning_rate, weight_decay=weight_decay)
 
         # Prepare data
         data = self.dataset.hetero_data.to(self.device)
@@ -110,14 +175,14 @@ class StreamlinedTrainer:
             epoch_start = time.time()
 
             # Training step
-            train_metrics = self.trainer.train_step(data, production_targets)
+            train_metrics = self.train_step(data, production_targets)
 
             # Evaluation step
-            eval_metrics = self.trainer.evaluate(data, production_targets)
+            eval_metrics = self.evaluate(data, production_targets)
 
             # Update scheduler
-            self.trainer.scheduler.step(eval_metrics["production_loss"])
-            current_lr = self.trainer.optimizer.param_groups[0]["lr"]
+            self.scheduler.step(eval_metrics["production_loss"])
+            current_lr = self.optimizer.param_groups[0]["lr"]
 
             # Record metrics
             epoch_time = time.time() - epoch_start
@@ -181,6 +246,19 @@ class StreamlinedTrainer:
             target_reached=best_accuracy >= target_accuracy,
         )
 
+    def get_embeddings(self, data) -> Dict[str, torch.Tensor]:
+        """Get learned embeddings for cities and resources."""
+        self.model.eval()
+        data = data.to(self.device)
+
+        with torch.no_grad():
+            embeddings = self.model(data)
+
+        return {
+            "cities": embeddings["city"].cpu(),
+            "resources": embeddings["resource"].cpu(),
+        }
+
     def evaluate_final_performance(self) -> Dict[str, float]:
         """
         Evaluate final model performance on multiple metrics.
@@ -194,19 +272,13 @@ class StreamlinedTrainer:
         production_targets = self.dataset.get_production_matrix().to(self.device)
 
         # Get embeddings and predictions
-        embeddings = self.trainer.get_embeddings(data)
+        embeddings = self.get_embeddings(data)
 
         with torch.no_grad():
-            if isinstance(self.model, TradeNetworkGNN):
-                production_pred = self.model.predict_production(
-                    embeddings["cities"].to(self.device),
-                    embeddings["resources"].to(self.device),
-                )
-            else:
-                production_pred = self.model.predict_production(
-                    embeddings["cities"].to(self.device),
-                    embeddings["resources"].to(self.device),
-                )
+            production_pred = self.model.predict_production(
+                embeddings["cities"].to(self.device),
+                embeddings["resources"].to(self.device),
+            )
 
         # Compute comprehensive metrics
         production_loss = F.binary_cross_entropy(

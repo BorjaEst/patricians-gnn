@@ -15,7 +15,7 @@ import torch
 from scipy.optimize import linprog, minimize
 
 from .data import TradeDataset
-from .models import SimpleHeteroGNN, TradeNetworkGNN
+from .models import TradeNetworkGNN
 
 logger = logging.getLogger(__name__)
 
@@ -63,13 +63,13 @@ class SupplyChainOptimizer:
     """
 
     def __init__(
-        self, model: torch.nn.Module, dataset: TradeDataset, device: str = "cpu"
+        self, model: TradeNetworkGNN, dataset: TradeDataset, device: str = "cpu"
     ):
         """
         Initialize the supply chain optimizer.
 
         Args:
-            model: Trained GNN model for production predictions
+            model: Trained TradeNetworkGNN model for production predictions
             dataset: TradeDataset with trade network data
             device: Device for model inference
         """

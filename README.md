@@ -49,8 +49,9 @@ Traditional optimization approaches miss the complex relationships and network e
 
 ### Key Features
 
+- **Unified Architecture**: Single TradeNetworkGNN model optimized for supply chain tasks
 - **Bipartite Graph Structure**: Separate modeling of cities and goods as distinct node types
-- **Multi-relation Edges**: Supply, production, and requirement relationships
+- **Specialized Training**: TradeNetworkTrainer optimized for single model with integrated methods
 - **DrawIO Data Pipeline**: Extract trade network data from human-created diagrams
 - **Dynamic Data Loading**: Support for both DrawIO XML files and hardcoded fallback
 - **PyTorch Geometric**: Modern GNN implementation with heterogeneous graph support

@@ -18,9 +18,9 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
 from .data import TradeDataLoader
-from .models import SimpleHeteroGNN, TradeNetworkGNN
+from .models import TradeNetworkGNN
 from .optimization import SupplyChainOptimizer
-from .training import StreamlinedTrainer
+from .training import TradeNetworkTrainer
 from .visualization import BasicVisualizer
 
 # Setup logging
@@ -46,7 +46,6 @@ def train(
     epochs: int = typer.Option(100, help="Maximum number of training epochs"),
     learning_rate: float = typer.Option(0.01, help="Learning rate for optimization"),
     hidden_dim: int = typer.Option(64, help="Hidden dimension for embeddings"),
-    model_type: str = typer.Option("trade", help="Model type: 'trade' or 'simple'"),
     target_accuracy: float = typer.Option(
         0.85, help="Target accuracy for early stopping"
     ),
@@ -62,7 +61,6 @@ def train(
     console.print("[bold blue]🏛️ Patricians IV Supply Chain Training[/bold blue]")
     console.print(f"Data path: {data_path}")
     console.print(f"Output directory: {output_dir}")
-    console.print(f"Model type: {model_type}")
 
     try:
         # Create output directory
@@ -96,19 +94,14 @@ def train(
         device = "cuda" if gpu and torch.cuda.is_available() else "cpu"
         console.print(f"Using device: {device}")
 
-        if model_type == "trade":
-            model = TradeNetworkGNN(hidden_dim=hidden_dim, num_layers=3, dropout=0.1)
-        elif model_type == "simple":
-            model = SimpleHeteroGNN(hidden_dim=hidden_dim, num_layers=2)
-        else:
-            raise ValueError(f"Unknown model type: {model_type}")
+        model = TradeNetworkGNN(hidden_dim=hidden_dim, num_layers=3, dropout=0.1)
 
         console.print(
             f"Initialized {type(model).__name__} with {hidden_dim}D embeddings"
         )
 
         # Initialize trainer
-        trainer = StreamlinedTrainer(model, dataset, device=device)
+        trainer = TradeNetworkTrainer(model, dataset, device=device)
 
         # Train model
         console.print("[bold yellow]🚀 Starting training...[/bold yellow]")
@@ -240,14 +233,10 @@ def predict(
             model_class = checkpoint.get("model_class", "TradeNetworkGNN")
             model_config = checkpoint.get("model_config", {})
 
-            if model_class == "TradeNetworkGNN":
-                model = TradeNetworkGNN(
-                    **{k: v for k, v in model_config.items() if v is not None}
-                )
-            else:
-                model = SimpleHeteroGNN(
-                    **{k: v for k, v in model_config.items() if v is not None}
-                )
+            # Only support TradeNetworkGNN now
+            model = TradeNetworkGNN(
+                **{k: v for k, v in model_config.items() if v is not None}
+            )
 
             model.load_state_dict(checkpoint["model_state_dict"])
 
@@ -325,14 +314,10 @@ def visualize(
             model_class = checkpoint.get("model_class", "TradeNetworkGNN")
             model_config = checkpoint.get("model_config", {})
 
-            if model_class == "TradeNetworkGNN":
-                model = TradeNetworkGNN(
-                    **{k: v for k, v in model_config.items() if v is not None}
-                )
-            else:
-                model = SimpleHeteroGNN(
-                    **{k: v for k, v in model_config.items() if v is not None}
-                )
+            # Only support TradeNetworkGNN now
+            model = TradeNetworkGNN(
+                **{k: v for k, v in model_config.items() if v is not None}
+            )
 
             model.load_state_dict(checkpoint["model_state_dict"])
         else:

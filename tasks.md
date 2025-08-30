@@ -42,14 +42,14 @@
 - **Files**: `src/patricians_gnn/models.py`
 - **Results**: TradeNetworkGNN with production prediction capabilities, 64D embeddings
 
-#### Task 2.2: Baseline Model ✅
+#### Task 2.2: Baseline Model ✅ (REMOVED)
 
-- **Description**: Implement SimpleHeteroGNN as comparison baseline
-- **Expected Outcome**: Lightweight alternative model architecture
-- **Dependencies**: Task 2.1
-- **Status**: COMPLETED ✅
-- **Files**: `src/patricians_gnn/models.py`
-- **Results**: Efficient baseline model for comparison studies
+- **Description**: ~~Implement SimpleHeteroGNN as comparison baseline~~ - Removed for simplification
+- **Expected Outcome**: ~~Lightweight alternative model architecture~~ - Single model approach adopted
+- **Dependencies**: ~~Task 2.1~~ - Not applicable
+- **Status**: REMOVED ✅
+- **Files**: ~~`src/patricians_gnn/models.py`~~ - Simplified to TradeNetworkGNN only
+- **Results**: Project simplified to use only TradeNetworkGNN
 
 #### Task 2.3: Multi-task Training ✅
 

@@ -32,7 +32,7 @@
 
 **WHEN** initializing the model **THE SYSTEM SHALL** support configurable parameters including hidden dimensions (default 64), number of layers (default 3), and dropout rate (default 0.1).
 
-**THE SYSTEM SHALL** provide maximum 2 model architectures for comparison purposes (TradeNetworkGNN and SimpleHeteroGNN).
+**THE SYSTEM SHALL** implement a single heterogeneous GNN architecture (TradeNetworkGNN) for supply chain optimization tasks.
 
 ### FR-003: Link Prediction Capabilities
 
@@ -50,11 +50,13 @@
 
 **WHEN** computing embeddings **THE SYSTEM SHALL** enable similarity analysis between cities based on learned trade patterns.
 
-### FR-005: Training and Optimization
+### FR-005: Unified Training and Optimization
 
-**THE SYSTEM SHALL** support multi-task learning with simultaneous prediction of production and supply capabilities.
+**THE SYSTEM SHALL** provide a specialized TradeNetworkTrainer optimized for the single TradeNetworkGNN model.
 
-**WHEN** training the model **THE SYSTEM SHALL** complete training in under 3 minutes on modern hardware with configurable epochs (default 100).
+**WHEN** training the model **THE SYSTEM SHALL** integrate all training logic directly without nested trainer abstractions.
+
+**THE SYSTEM SHALL** complete training in under 3 minutes on modern hardware with configurable epochs (default 100).
 
 **THE SYSTEM SHALL** provide real-time inference capabilities with response times under 1 millisecond per query.
 

@@ -21,7 +21,6 @@ graph TB
 
     subgraph "Model Layer"
         GNN1[TradeNetworkGNN]
-        GNN2[SimpleHeteroGNN]
         OPTIMIZER[SupplyChainOptimizer]
     end
 
@@ -96,20 +95,14 @@ class TradeDataLoader:
 
 ### 2. Streamlined Model Architecture
 
-#### Core GNN Models (Maximum 2)
+#### Core GNN Model
 
 ```python
 class TradeNetworkGNN(nn.Module):
     """Primary heterogeneous GNN for supply chain optimization."""
 
     def __init__(self, hidden_dim=64, num_layers=3, dropout=0.1):
-        """Configurable architecture with reasonable defaults."""
-
-class SimpleHeteroGNN(nn.Module):
-    """Simplified baseline model for comparison."""
-
-    def __init__(self, hidden_dim=32, num_layers=2):
-        """Lightweight alternative architecture."""
+        """Configurable architecture with reasonable defaults."""""
 ```
 
 **Architectural Focus:**
@@ -120,7 +113,7 @@ class SimpleHeteroGNN(nn.Module):
 
 ### 3. Revolutionary Supply Chain Optimization Engine
 
-#### SupplyChainOptimizer (`src/patricians_gnn/optimization.py`) - ENHANCED WITH GNN INTELLIGENCE
+#### SupplyChainOptimizer (`src/patricians_gnn/optimization.py`)
 
 ```python
 class SupplyChainOptimizer:
@@ -158,25 +151,26 @@ class SupplyChainOptimizer:
 - **Bremen**: Multi-resource center with Wood+Grain+Beer coordination
 - **Total Cost**: 47,904.90 with intelligent allocation decisions
 
-### 4. Simplified Training Architecture
+### 4. Unified Training Architecture
 
-#### StreamlinedTrainer (`src/patricians_gnn/training.py`)
+#### TradeNetworkTrainer (`src/patricians_gnn/training.py`)
 
 ```python
-class StreamlinedTrainer:
-    """Focused trainer for supply chain optimization tasks."""
+class TradeNetworkTrainer:
+    """Specialized trainer for TradeNetworkGNN models."""
 
     def train_multi_task(self,
-                        dataset: TradeDataset,
-                        epochs: int = 100) -> TrainingResults:
-        """Train both production and supply prediction simultaneously."""
+                        epochs: int = 100,
+                        learning_rate: float = 0.01) -> TrainingResults:
+        """Train production prediction with integrated optimization."""
 ```
 
-**Training Focus:**
+**Simplified Training Approach:**
 
-- **Multi-task Learning**: Production + Supply prediction
-- **Fast Training**: Under 3 minutes target
-- **Simple Metrics**: Accuracy and loss tracking
+- **Single Model Focus**: Optimized specifically for TradeNetworkGNN
+- **Integrated Training**: Direct methods without nested trainer abstractions
+- **Consolidated Logic**: All training methods in single class
+- **Simplified Interface**: No model-agnostic abstractions
 
 ### 5. Minimal CLI Interface
 
@@ -224,11 +218,14 @@ class BasicVisualizer:
 
 ### Components Eliminated for Simplification:
 
-1. **Complex CLI**: Advanced subcommands, extensive parameter validation
-2. **Multi-Model Comparison**: Reduced from 3+ models to 2 maximum
-3. **Advanced Evaluation**: Complex metrics framework, statistical analysis
-4. **Comprehensive Visualizations**: Interactive plots, detailed analysis dashboards
-5. **Advanced Optimization**: Complex constraint handling, multi-objective optimization
+1. **Multiple Model Architecture**: Reduced from 2 models (TradeNetworkGNN + SimpleHeteroGNN) to 1 model (TradeNetworkGNN only)
+2. **Model Selection Logic**: Removed CLI model type selection and comparison features
+3. **Nested Trainer Architecture**: Eliminated GNNTrainer abstraction, moved to direct TradeNetworkTrainer
+4. **Model-Agnostic Patterns**: Removed generic abstractions in favor of TradeNetworkGNN-specific optimizations
+5. **Complex CLI**: Advanced subcommands, extensive parameter validation
+6. **Advanced Evaluation**: Complex metrics framework, statistical analysis
+7. **Comprehensive Visualizations**: Interactive plots, detailed analysis dashboards
+8. **Advanced Optimization**: Complex constraint handling, multi-objective optimization
 
 ## Enhanced Data Flow Architecture
 

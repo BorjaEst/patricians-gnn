@@ -7,32 +7,26 @@ focusing on minimizing transportation costs while ensuring equal distribution.
 
 from .data import TradeDataLoader, TradeDataset
 from .drawio_parser import CityData, DrawIOParser, ProductionEdge, ResourceData
-from .models import GNNTrainer, SimpleHeteroGNN, TradeNetworkGNN
+from .models import TradeNetworkGNN
 from .optimization import AllocationPlan, SupplyChainOptimizer
-from .training import StreamlinedTrainer, TrainingResults
+from .training import TradeNetworkTrainer, TrainingResults
 from .visualization import BasicVisualizer
 
 __version__ = "0.1.0"
 __author__ = "Borja"
 
 __all__ = [
-    # Data loading and parsing
+    # Core components
     "TradeDataLoader",
     "TradeDataset",
     "DrawIOParser",
-    "CityData",
-    "ResourceData",
-    "ProductionEdge",
-    # GNN models
+    # Models and training
     "TradeNetworkGNN",
-    "SimpleHeteroGNN",
-    "GNNTrainer",
-    # Training
-    "StreamlinedTrainer",
-    "TrainingResults",
+    "TradeNetworkTrainer",
     # Optimization
     "SupplyChainOptimizer",
-    "AllocationPlan",
     # Visualization
     "BasicVisualizer",
+    # CLI
+    "app",
 ]
