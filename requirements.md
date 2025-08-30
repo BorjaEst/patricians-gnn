@@ -34,13 +34,17 @@
 
 **THE SYSTEM SHALL** implement a single heterogeneous GNN architecture (TradeNetworkGNN) for supply chain optimization tasks.
 
-### FR-003: Link Prediction Capabilities
+### FR-003: GNN-Enhanced Link Prediction Capabilities
 
-**THE SYSTEM SHALL** predict production relationships for supply chain optimization requirements.
+**THE SYSTEM SHALL** predict production relationships using GNN message passing for supply chain optimization requirements.
 
-**THE SYSTEM SHALL** predict supply relationships to support distribution planning.
+**THE SYSTEM SHALL** predict supply relationships using network-aware embeddings to support distribution planning.
 
-**WHEN** making link predictions **THE SYSTEM SHALL** return probability scores for production and supply capabilities to support optimization decisions.
+**WHEN** making link predictions **THE SYSTEM SHALL** apply HeteroConv message passing through forward() before generating probability scores.
+
+**THE SYSTEM SHALL** provide optimize_allocation() method that combines GNN forward pass with production capability estimation and supply availability assessment.
+
+**WHEN** making predictions **THE SYSTEM SHALL** return probability scores for production and supply capabilities to support optimization decisions.
 
 ### FR-004: Node Embedding Learning
 

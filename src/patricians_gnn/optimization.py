@@ -125,7 +125,7 @@ class SupplyChainOptimizer:
                 embeddings = self.model.get_embeddings(data)
 
             # Get production predictions from GNN
-            production_pred = self.model.predict_production(
+            production_pred = self.model.estimate_production(
                 embeddings.get("city", embeddings.get("cities")),
                 embeddings.get("resource", embeddings.get("resources")),
             )

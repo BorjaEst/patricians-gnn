@@ -107,9 +107,18 @@ class TradeNetworkGNN(nn.Module):
 
 **Architectural Focus:**
 
-- **Production Prediction**: City → Good capabilities
-- **Supply Prediction**: Multi-hop availability modeling
-- **Shared Embeddings**: Efficient representation learning
+- **Production Prediction**: City → Good capabilities using GNN-enhanced embeddings
+- **Supply Prediction**: Multi-hop availability modeling with message passing
+- **Shared Embeddings**: Efficient representation learning through HeteroConv layers
+- **Full Pipeline**: optimize_allocation() ensures GNN message passing is applied
+
+**GNN Prediction Architecture:**
+
+1. **Input Data** → HeteroData format with node features and edges
+2. **GNN Processing** → forward() applies HeteroConv message passing across layers
+3. **Enhanced Embeddings** → Cities and resources get network-aware representations
+4. **Prediction Tasks** → Use GNN-processed embeddings for production/supply predictions
+5. **Complete Pipeline** → optimize_allocation() combines steps 2-4 automatically
 
 ### 3. Revolutionary Supply Chain Optimization Engine
 

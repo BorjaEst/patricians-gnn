@@ -43,9 +43,17 @@ Traditional optimization approaches miss the complex relationships and network e
 
 ### **Training Objectives:**
 
-1. **Production Prediction**: Which cities can produce specific goods?
-2. **Supply Availability**: Multi-hop resource availability through trade networks
-3. **Cost Optimization**: Learn efficient allocation patterns from network structure
+1. **Production Prediction**: Which cities can produce specific goods using GNN message passing?
+2. **Supply Availability**: Multi-hop resource availability through network-aware embeddings
+3. **Cost Optimization**: Learn efficient allocation patterns from network structure through HeteroConv layers
+
+**GNN Architecture Pipeline:**
+
+1. **HeteroData Input** → Cities and resources with their attributes and relationships
+2. **Message Passing** → HeteroConv layers propagate information across the trade network
+3. **Enhanced Embeddings** → Network-aware representations that capture complex relationships
+4. **Prediction Tasks** → Use GNN-processed embeddings for production and supply decisions
+5. **Optimization** → Supply chain allocation using neural network intelligence
 
 ### Key Features
 

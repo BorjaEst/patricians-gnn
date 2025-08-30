@@ -85,7 +85,7 @@ class TradeNetworkTrainer:
 
         # Forward pass
         embeddings = self.model(data)
-        production_pred = self.model.predict_production(
+        production_pred = self.model.estimate_production(
             embeddings["city"], embeddings["resource"]
         )
 
@@ -108,7 +108,7 @@ class TradeNetworkTrainer:
 
         with torch.no_grad():
             embeddings = self.model(data)
-            production_pred = self.model.predict_production(
+            production_pred = self.model.estimate_production(
                 embeddings["city"], embeddings["resource"]
             )
 
@@ -275,7 +275,7 @@ class TradeNetworkTrainer:
         embeddings = self.get_embeddings(data)
 
         with torch.no_grad():
-            production_pred = self.model.predict_production(
+            production_pred = self.model.estimate_production(
                 embeddings["cities"].to(self.device),
                 embeddings["resources"].to(self.device),
             )

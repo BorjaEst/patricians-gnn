@@ -133,18 +133,21 @@ class TradeNetworkGNN(nn.Module):
 
         return x_dict
 
-    def predict_production(
+    def estimate_production(
         self, city_emb: torch.Tensor, resource_emb: torch.Tensor
     ) -> torch.Tensor:
         """
-        Predict production capability between cities and resources.
+        Estimate production capabilities between cities and resources.
+
+        NOTE: This method expects GNN-processed embeddings from forward().
+        Use optimize_allocation() for end-to-end optimization.
 
         Args:
-            city_emb: City embeddings [num_cities, hidden_dim]
-            resource_emb: Resource embeddings [num_resources, hidden_dim]
+            city_emb: GNN-processed city embeddings [num_cities, hidden_dim]
+            resource_emb: GNN-processed resource embeddings [num_resources, hidden_dim]
 
         Returns:
-            Production probability matrix [num_cities, num_resources]
+            Production capability matrix [num_cities, num_resources]
         """
         # Create all pairs of city-resource combinations
         num_cities, num_resources = city_emb.shape[0], resource_emb.shape[0]
@@ -158,22 +161,25 @@ class TradeNetworkGNN(nn.Module):
         pair_features = torch.cat([city_expanded, resource_expanded], dim=-1)
         pair_features = pair_features.view(-1, 2 * self.hidden_dim)
 
-        # Predict production probabilities
-        production_probs = self.production_predictor(pair_features)
-        return production_probs.view(num_cities, num_resources)
+        # Estimate production capabilities
+        production_capabilities = self.production_predictor(pair_features)
+        return production_capabilities.view(num_cities, num_resources)
 
-    def predict_supply(
+    def assess_supply(
         self, city_emb: torch.Tensor, resource_emb: torch.Tensor
     ) -> torch.Tensor:
         """
-        Predict supply availability between resources and cities.
+        Assess supply availability between resources and cities.
+
+        NOTE: This method expects GNN-processed embeddings from forward().
+        Use optimize_allocation() for end-to-end optimization.
 
         Args:
-            city_emb: City embeddings [num_cities, hidden_dim]
-            resource_emb: Resource embeddings [num_resources, hidden_dim]
+            city_emb: GNN-processed city embeddings [num_cities, hidden_dim]
+            resource_emb: GNN-processed resource embeddings [num_resources, hidden_dim]
 
         Returns:
-            Supply probability matrix [num_resources, num_cities]
+            Supply availability matrix [num_resources, num_cities]
         """
         # Create all pairs of resource-city combinations
         num_cities, num_resources = city_emb.shape[0], resource_emb.shape[0]
@@ -187,6 +193,41 @@ class TradeNetworkGNN(nn.Module):
         pair_features = torch.cat([resource_expanded, city_expanded], dim=-1)
         pair_features = pair_features.view(-1, 2 * self.hidden_dim)
 
-        # Predict supply probabilities
-        supply_probs = self.supply_predictor(pair_features)
-        return supply_probs.view(num_resources, num_cities)
+        # Assess supply availability
+        supply_availability = self.supply_predictor(pair_features)
+        return supply_availability.view(num_resources, num_cities)
+
+    def optimize_allocation(self, data: HeteroData) -> Dict[str, torch.Tensor]:
+        """
+        Complete supply chain optimization: GNN processing + capability/availability assessment.
+
+        This is the primary method for supply chain optimization as it ensures GNN message
+        passing is applied before estimating production capabilities and supply availability.
+
+        Args:
+            data: HeteroData with node features and edge indices
+
+        Returns:
+            Dictionary containing:
+                - city_embeddings: GNN-processed city embeddings
+                - resource_embeddings: GNN-processed resource embeddings
+                - production_capabilities: Production capability matrix [cities, resources]
+                - supply_availability: Supply availability matrix [resources, cities]
+        """
+        # Apply GNN message passing to get enhanced embeddings
+        embeddings = self.forward(data)
+
+        # Use GNN-enhanced embeddings for capability/availability assessment
+        production_capabilities = self.estimate_production(
+            embeddings["city"], embeddings["resource"]
+        )
+        supply_availability = self.assess_supply(
+            embeddings["city"], embeddings["resource"]
+        )
+
+        return {
+            "city_embeddings": embeddings["city"],
+            "resource_embeddings": embeddings["resource"],
+            "production_capabilities": production_capabilities,
+            "supply_availability": supply_availability,
+        }

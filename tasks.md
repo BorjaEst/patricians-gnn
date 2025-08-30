@@ -35,12 +35,12 @@
 
 #### Task 2.1: Primary GNN Model ✅
 
-- **Description**: Implement TradeNetworkGNN for supply chain optimization
-- **Expected Outcome**: Working heterogeneous GNN with 64-dim embeddings
+- **Description**: Implement TradeNetworkGNN for supply chain optimization with complete GNN prediction pipeline
+- **Expected Outcome**: Working heterogeneous GNN with 64-dim embeddings and optimize_allocation method
 - **Dependencies**: Task 1.3
 - **Status**: COMPLETED ✅
 - **Files**: `src/patricians_gnn/models.py`
-- **Results**: TradeNetworkGNN with production prediction capabilities, 64D embeddings
+- **Results**: TradeNetworkGNN with GNN-enhanced production prediction capabilities, proper pipeline architecture
 
 #### Task 2.2: Baseline Model ✅ (REMOVED)
 
